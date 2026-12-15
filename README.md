@@ -19,7 +19,7 @@ Aplicación web de contabilidad personal para registrar **ingresos y egresos** e
 ## Estructura del proyecto
 
 ```
-Control-financiero/
+control---financiero/
 ├── index.html              # Estructura de la app
 ├── css/styles.css          # Estilos (modo claro y oscuro)
 ├── js/
@@ -38,7 +38,7 @@ Control-financiero/
 
 1. Abre tu proyecto en Supabase y entra a **SQL Editor → New query**.
 2. Pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y pulsa **Run**.
-3. Ve a **Authentication → URL Configuration** y en **Site URL** pon la dirección de GitHub Pages (paso 3), por ejemplo `https://TU-USUARIO.github.io/Control-financiero/`. Agrégala también en **Redirect URLs**. Así funcionan los correos de confirmación y de "olvidé mi contraseña".
+3. Ve a **Authentication → URL Configuration** y en **Site URL** pon la dirección de GitHub Pages (paso 3), por ejemplo `https://stebanp664-ctrl.github.io/control---financiero/`. Agrégala también en **Redirect URLs**. Así funcionan los correos de confirmación y de "olvidé mi contraseña".
 
 ### 2. Conectar la app
 
@@ -59,7 +59,7 @@ La clave **anon** es pública por diseño y puede ir en el repositorio: quien la
 
 1. En el repositorio, entra a **Settings → Pages**.
 2. En **Source** elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`, y guarda.
-3. En uno o dos minutos la app queda en `https://TU-USUARIO.github.io/Control-financiero/`.
+3. En uno o dos minutos la app queda en `https://stebanp664-ctrl.github.io/control---financiero/`.
 
 ### 4. Crear tu cuenta
 
