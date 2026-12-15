@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Control Financiero</title>
+<meta name="description" content="Contabilidad personal: registra ingresos y egresos en pesos colombianos, consulta tu balance y exporta informes.">
+<meta name="theme-color" content="#1a1817">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Control">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="load"><div><h1>Mi Control Financiero</h1><p class="mute" id="loadMsg" style="margin-top:12px">Abriendo tus cuentas…</p></div></div>
+
+<!-- INICIO DE SESIÓN -->
+<div id="lock" hidden>
+  <form id="fAuth" novalidate>
+    <h1 style="font-size:clamp(32px,6vw,44px)">Mi Control Financiero</h1>
+    <p class="mute" id="aSub">Inicia sesión para ver tus cuentas.</p>
+    <label for="aEmail" style="text-align:left">Correo<input id="aEmail" type="email" autocomplete="email" required></label>
+    <label for="aPass" id="aPassL" style="text-align:left">Contraseña<input id="aPass" type="password" autocomplete="current-password" minlength="8" required></label>
+    <p id="aMsg" class="authmsg out" role="alert"></p>
+    <button class="b-ink" type="submit" id="aBtn">Entrar</button>
+    <p><button type="button" class="linkbtn" id="aMode">Crear mi cuenta</button> · <button type="button" class="linkbtn" id="aForgot">Olvidé mi contraseña</button></p>
+  </form>
+  <form id="fNewPass" hidden novalidate>
+    <h1 style="font-size:clamp(28px,5vw,38px)">Nueva contraseña</h1>
+    <label for="npPass" style="text-align:left">Escribe tu nueva contraseña (mínimo 8 caracteres)<input id="npPass" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p id="npMsg" class="authmsg out" role="alert"></p>
+    <button class="b-ink" type="submit">Guardar contraseña</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="band top">
+  <div class="wrap hrow"><h1>Mi Control Financiero</h1><span id="sync" class="sync" role="status">Conectando…</span></div>
+  <nav class="wrap tabs scroll" aria-label="Secciones">
+    <a href="#panel">Panel</a><a href="#registrar">Registrar</a><a href="#historial">Historial</a><a href="#estadisticas">Estadísticas</a><a href="#ajustes">Configuración</a>
+  </nav>
+</header>
+
+<main>
+<!-- PANEL -->
+<section id="v-panel" class="view">
+  <div class="band"><div class="wrap g2">
+    <div>
+      <p class="lbl">Balance disponible</p>
+      <p id="kBal" class="big num" style="text-align:left">$ 0</p>
+      <p class="mute">Se calcula solo: total de ingresos menos total de egresos.</p>
+      <div class="kp">
+        <div><p class="lbl">Total de ingresos</p><p id="kIn" class="mid in num" style="text-align:left">$ 0</p></div>
+        <div><p class="lbl">Total de egresos</p><p id="kOut" class="mid out num" style="text-align:left">$ 0</p></div>
+      </div>
+      <div class="qa"><a class="btn b-in" href="#registrar" data-t="ingreso">+ Registrar ingreso</a><a class="btn b-out" href="#registrar" data-t="egreso">− Registrar egreso</a></div>
+    </div>
+    <div class="box">
+      <div class="boxh"><h2>Resumen mensual</h2><input type="month" id="pMes" aria-label="Mes del resumen"></div>
+      <div class="trio">
+        <div><p class="lbl">Ingresos</p><p id="pMi" class="in num" style="text-align:left">$ 0</p></div>
+        <div><p class="lbl">Egresos</p><p id="pMo" class="out num" style="text-align:left">$ 0</p></div>
+        <div><p class="lbl">Balance</p><p id="pMb" class="num" style="text-align:left">$ 0</p></div>
+      </div>
+      <svg id="pChart" class="chart" role="img" aria-label="Ingresos y egresos por día del mes"></svg>
+      <p class="mute" style="font-size:14px;margin-top:6px">Por día: <b class="in">ingresos</b> y <b class="out">egresos</b></p>
+    </div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap g2">
+    <div><h3>Últimos movimientos</h3><ul id="pRec" class="list"></ul><a href="#historial" class="btn" style="margin-top:14px">Ver todo el historial</a></div>
+    <div><h3 id="pCatT">En qué se fue el dinero este mes</h3><div id="pCat" class="cb" style="margin-top:14px"></div></div>
+  </div></div>
+</section>
+
+<!-- REGISTRAR -->
+<section id="v-registrar" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <h2>Registrar movimiento</h2>
+    <p class="mute" style="margin:8px 0 22px">Elige si entró o salió dinero y completa los datos. Se guarda en tu base de datos al instante.</p>
+    <form id="fReg" class="box frm" novalidate>
+      <div id="fRegF"></div>
+      <p id="rErr" class="err" role="alert"></p>
+      <div class="acts"><button id="rBtn" class="b-in" type="submit">Guardar ingreso</button><button type="reset" id="rReset">Limpiar</button></div>
+    </form>
+  </div></div>
+</section>
+
+<!-- HISTORIAL -->
+<section id="v-historial" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <h2>Historial</h2>
+    <div class="flt">
+      <label>Buscar<input id="hQ" type="search" placeholder="Descripción, categoría…"></label>
+      <label>Desde<input id="hDe" type="date"></label>
+      <label>Hasta<input id="hA" type="date"></label>
+      <label>Tipo<select id="hT"><option value="">Todos</option><option value="ingreso">Ingresos</option><option value="egreso">Egresos (gastos)</option></select></label>
+      <label>Categoría<select id="hC"><option value="">Todas</option></select></label>
+      <button id="hClr" type="button">Quitar filtros</button>
+    </div>
+    <p id="hSum" class="hsum"></p>
+    <table class="stack">
+      <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Método de pago</th><th class="num">Cantidad</th><th class="num">Acciones</th></tr></thead>
+      <tbody id="hBody"></tbody>
+    </table>
+    <button id="hMore" type="button" hidden style="margin-top:16px">Mostrar más</button>
+  </div></div>
+</section>
+
+<!-- ESTADÍSTICAS -->
+<section id="v-estadisticas" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <div class="boxh"><h2>Estadísticas</h2><label style="grid-auto-flow:column;align-items:center">Año <select id="sY"></select></label></div>
+    <div class="k3">
+      <div><p class="lbl">Ingresos del año</p><p id="sIn" class="mid in num" style="text-align:left">$ 0</p></div>
+      <div><p class="lbl">Egresos del año</p><p id="sOut" class="mid out num" style="text-align:left">$ 0</p></div>
+      <div><p class="lbl">Total anual (balance)</p><p id="sBal" class="mid num" style="text-align:left">$ 0</p></div>
+    </div>
+    <div class="box">
+      <h3>Ingresos y gastos por mes</h3>
+      <svg id="sChart" class="chart" style="height:260px;margin-top:12px" role="img" aria-label="Ingresos y egresos por mes"></svg>
+      <p class="mute" style="font-size:14px;margin-top:6px"><b class="in">Ingresos</b> y <b class="out">egresos</b> de cada mes</p>
+    </div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap g2">
+    <div>
+      <h3>Balance mensual</h3>
+      <table class="stack" style="margin-top:10px"><thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Egresos</th><th class="num">Balance</th></tr></thead><tbody id="sMon"></tbody></table>
+    </div>
+    <div>
+      <div class="boxh" style="margin:0"><h3>Balance diario</h3><input type="month" id="sM" aria-label="Mes del balance diario"></div>
+      <table class="stack" style="margin-top:10px"><thead><tr><th>Día</th><th class="num">Ingresos</th><th class="num">Egresos</th><th class="num">Balance del día</th><th class="num">Acumulado</th></tr></thead><tbody id="sDay"></tbody></table>
+    </div>
+  </div></div>
+</section>
+
+<!-- CONFIGURACIÓN -->
+<section id="v-ajustes" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <h2>Configuración</h2>
+    <div class="cfg">
+      <div class="box">
+        <h3>Moneda</h3>
+        <p><b>Peso colombiano (COP)</b></p>
+        <p class="mute">Todas las cantidades se muestran en pesos, sin decimales. Ejemplo: <span id="cEx" class="num"></span></p>
+      </div>
+      <div class="box">
+        <h3>Acceso privado</h3>
+        <p class="mute">Tus movimientos están protegidos por tu cuenta: la base de datos solo entrega cada registro a la persona que lo creó.</p>
+        <p>Sesión iniciada como <b id="uMail"></b></p>
+        <div class="qa"><button type="button" id="uOut" class="b-ink">Cerrar sesión</button></div>
+      </div>
+      <div class="box">
+        <h3>Exportar informes</h3>
+        <p class="mute">Descarga tus movimientos con un resumen por mes en un archivo CSV que abre en Excel o Google Sheets. Úsalo también como copia de respaldo.</p>
+        <label>Periodo<select id="xP"><option value="todo">Todo el historial</option><option value="anio">Un año</option><option value="mes">Un mes</option></select></label>
+        <label id="xYL" hidden>Año<select id="xY"></select></label>
+        <label id="xML" hidden>Mes<input id="xM" type="month"></label>
+        <p id="xMsg" role="status"></p>
+        <div class="qa"><button class="b-ink" type="button" id="xDl">Descargar informe</button><button type="button" id="xCp">Copiar datos</button></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+</div>
+
+<dialog id="dEd">
+  <form id="fEd" method="dialog" novalidate>
+    <h2 style="margin-bottom:18px">Corregir movimiento</h2>
+    <div id="fEdF"></div>
+    <p id="eErr" class="err" role="alert"></p>
+    <div class="acts" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:22px"><button id="eBtn" class="b-ink" type="submit">Guardar cambios</button><button type="button" id="eCan">Cancelar</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button type="button" id="tAct" hidden></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
