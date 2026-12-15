@@ -1,0 +1,93 @@
+# Mi Control Financiero
+
+Aplicación web de contabilidad personal para registrar **ingresos y egresos** en pesos colombianos (COP), ver el **balance** al instante y sacar **informes**. Funciona en computador y celular, y se puede instalar como ícono en la pantalla de inicio.
+
+- **Frontend:** HTML, CSS y JavaScript sin frameworks ni compilación, publicado con GitHub Pages.
+- **Datos:** [Supabase](https://supabase.com) (PostgreSQL), con inicio de sesión y Row Level Security.
+- **Sin datos en el repositorio:** el código no trae movimientos de ejemplo, y tus registros viven solo en tu base de datos de Supabase.
+
+## Funciones
+
+| Sección | Qué hace |
+|---|---|
+| **Panel** | Balance disponible (ingresos − egresos), total de ingresos y de egresos, resumen del mes con gráfica por día, últimos movimientos y gastos por categoría. |
+| **Registrar** | Ingreso o egreso con fecha, descripción, categoría, cantidad y método de pago (efectivo, Nequi, Daviplata, transferencia, tarjetas…). |
+| **Historial** | Todos los movimientos, con búsqueda por texto, rango de fechas, tipo y categoría. Permite corregir y eliminar (con opción de deshacer). |
+| **Estadísticas** | Total anual, gráfica mensual de ingresos y gastos, balance mensual y balance diario con saldo acumulado. |
+| **Configuración** | Moneda COP, sesión privada (cerrar sesión) y exportación de informes CSV (todo, por año o por mes). |
+
+## Estructura del proyecto
+
+```
+Control-financiero/
+├── index.html              # Estructura de la app
+├── css/styles.css          # Estilos (modo claro y oscuro)
+├── js/
+│   ├── config.js           # URL y clave pública de Supabase (lo único que se configura)
+│   └── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
+├── supabase/schema.sql     # Tabla "movimientos" + reglas de seguridad (RLS)
+├── assets/                 # Íconos de la app
+├── manifest.webmanifest    # Permite instalarla en el celular
+├── .nojekyll               # GitHub Pages sirve los archivos tal cual
+└── .gitignore              # Evita subir secretos y exportaciones con datos
+```
+
+## Puesta en marcha
+
+### 1. Base de datos en Supabase
+
+1. Abre tu proyecto en Supabase y entra a **SQL Editor → New query**.
+2. Pega todo el contenido de [`supabase/schema.sql`](supabase/schema.sql) y pulsa **Run**.
+3. Ve a **Authentication → URL Configuration** y en **Site URL** pon la dirección de GitHub Pages (paso 3), por ejemplo `https://TU-USUARIO.github.io/Control-financiero/`. Agrégala también en **Redirect URLs**. Así funcionan los correos de confirmación y de "olvidé mi contraseña".
+
+### 2. Conectar la app
+
+En Supabase ve a **Project Settings → API** y copia los dos valores en [`js/config.js`](js/config.js):
+
+```js
+window.MCF_CONFIG = {
+  supabaseUrl: 'https://xxxxxxxx.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOi...'   // clave "anon public"
+};
+```
+
+La clave **anon** es pública por diseño y puede ir en el repositorio: quien la tenga no puede leer nada sin iniciar sesión, y las reglas RLS solo le entregan a cada usuario sus propios registros.
+
+> ⚠️ Nunca pongas en el código la clave **service_role** ni la contraseña de la base de datos.
+
+### 3. Publicar con GitHub Pages
+
+1. En el repositorio, entra a **Settings → Pages**.
+2. En **Source** elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`, y guarda.
+3. En uno o dos minutos la app queda en `https://TU-USUARIO.github.io/Control-financiero/`.
+
+### 4. Crear tu cuenta
+
+1. Abre la app y toca **Crear mi cuenta**.
+2. Confirma tu correo con el enlace que te llega e inicia sesión.
+3. **Recomendado:** cuando ya tengas tu cuenta, en Supabase ve a **Authentication → Sign In / Providers** y desactiva **Allow new users to sign up**, para que nadie más pueda registrarse.
+
+## Usarla en el celular
+
+Abre la dirección de GitHub Pages en el celular e inicia sesión. Luego:
+- **Android (Chrome):** menú ⋮ → *Agregar a pantalla principal*.
+- **iPhone (Safari):** Compartir → *Agregar a inicio*.
+
+La sesión queda guardada en ese dispositivo y los datos son los mismos que en el computador.
+
+## Privacidad y respaldo
+
+- Los movimientos solo existen en tu proyecto de Supabase, nunca en este repositorio. El `.gitignore` bloquea los `.csv` exportados y los archivos `.env`.
+- Exporta un CSV de vez en cuando desde **Configuración → Exportar informes** como copia de respaldo.
+- En el plan gratuito, Supabase pausa los proyectos con muy poca actividad durante una semana. Usarla al menos una vez por semana lo evita. Si se pausa, los datos no se pierden: se reactiva desde el panel de Supabase con **Resume project**.
+
+## Desarrollo local
+
+No necesita instalación. Sirve la carpeta con cualquier servidor estático, por ejemplo:
+
+```bash
+python -m http.server 8080
+# abre http://localhost:8080
+```
+
+Si vas a probar el inicio de sesión en local, agrega `http://localhost:8080` a las **Redirect URLs** de Supabase.

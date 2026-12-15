@@ -1,0 +1,11 @@
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Variables y secretos locales (nunca subir)
+.env
+.env.*
+*.local.js
+# Exportaciones con datos personales (nunca subir)
+*.csv
