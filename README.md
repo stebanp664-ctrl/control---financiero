@@ -61,11 +61,13 @@ La clave **anon** es pública por diseño y puede ir en el repositorio: quien la
 2. En **Source** elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`, y guarda.
 3. En uno o dos minutos la app queda en `https://stebanp664-ctrl.github.io/control---financiero/`.
 
-### 4. Crear tu cuenta
+### 4. Registro abierto
 
-1. Abre la app y toca **Crear mi cuenta**.
-2. Confirma tu correo con el enlace que te llega e inicia sesión.
-3. **Recomendado:** cuando ya tengas tu cuenta, en Supabase ve a **Authentication → Sign In / Providers** y desactiva **Allow new users to sign up**, para que nadie más pueda registrarse.
+Cualquier persona con el enlace puede crear su propia cuenta desde **Crear mi cuenta**, sin que tengas que agregarla. Cada usuario ve únicamente sus propios movimientos (lo garantizan las reglas RLS).
+
+Recomendado: en Supabase → **Authentication → Sign In / Providers → Email**, apaga **Confirm email**. El correo integrado de Supabase envía muy pocos mensajes por hora y solo a miembros de tu equipo, así que a los usuarios nuevos no les llegaría la confirmación. Con la confirmación apagada, entran apenas crean su cuenta.
+
+Si más adelante muchas personas usan la app, configura un SMTP propio (por ejemplo Brevo o Resend) en **Authentication → Emails → SMTP Settings** para que lleguen los correos de confirmación y de "olvidé mi contraseña" a cualquier usuario.
 
 ## Usarla en el celular
 
