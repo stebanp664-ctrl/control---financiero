@@ -14,6 +14,8 @@ create table if not exists public.movimientos (
   editado     timestamptz
 );
 
+comment on table public.movimientos is 'Mi Control Financiero: ingresos y egresos en COP de cada usuario';
+
 create index if not exists movimientos_user_fecha_idx on public.movimientos (user_id, fecha desc);
 
 -- Seguridad: cada usuario solo puede ver y modificar sus propios movimientos.
@@ -32,3 +34,6 @@ create policy "editar mis movimientos" on public.movimientos
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "eliminar mis movimientos" on public.movimientos
   for delete to authenticated using ((select auth.uid()) = user_id);
+
+-- Los visitantes sin sesión no tienen ningún acceso a la tabla.
+revoke all on public.movimientos from anon;
