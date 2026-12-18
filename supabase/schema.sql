@@ -72,3 +72,12 @@ create policy "editar mis recordatorios" on public.recordatorios
 create policy "eliminar mis recordatorios" on public.recordatorios
   for delete to authenticated using ((select auth.uid()) = user_id);
 revoke all on public.recordatorios from anon;
+
+-- Fiados (personas que me deben) en la misma tabla de recordatorios.
+alter table public.recordatorios
+  add column if not exists tipo     text   not null default 'pagar' check (tipo in ('pagar', 'cobrar')),
+  add column if not exists persona  text   check (persona is null or char_length(persona) <= 80),
+  add column if not exists telefono text   check (telefono is null or char_length(telefono) <= 20),
+  add column if not exists abonado  bigint not null default 0 check (abonado >= 0);
+drop index if exists recordatorios_user_fecha_idx;
+create index if not exists recordatorios_user_tipo_fecha_idx on public.recordatorios (user_id, tipo, pagado, fecha);
