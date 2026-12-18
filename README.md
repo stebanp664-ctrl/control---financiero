@@ -14,7 +14,7 @@ Aplicación web de contabilidad personal para registrar **ingresos y egresos** e
 | **Registrar** | Ingreso o egreso con fecha, descripción, categoría, cantidad y método de pago (efectivo, Nequi, Daviplata, transferencia, tarjetas…). |
 | **Historial** | Todos los movimientos, con búsqueda por texto, rango de fechas, tipo y categoría. Permite corregir y eliminar (con opción de deshacer). |
 | **Estadísticas** | Total anual, gráfica mensual de ingresos y gastos, balance mensual y balance diario con saldo acumulado. |
-| **Configuración** | Moneda COP, sesión privada (cerrar sesión) y exportación de informes CSV (todo, por año o por mes). |
+| **Configuración** | Moneda COP, sesión privada (cerrar sesión) y exportación de informes en **Excel** con gráficas, o en CSV (todo, por año o por mes). |
 
 ## Estructura del proyecto
 
@@ -24,7 +24,9 @@ control---financiero/
 ├── css/styles.css          # Estilos (modo claro y oscuro)
 ├── js/
 │   ├── config.js           # URL y clave pública de Supabase (lo único que se configura)
-│   └── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
+│   ├── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
+│   ├── informe-excel.js    # Genera el informe .xlsx con formato, fórmulas y gráficas
+│   └── vendor/jszip.min.js # Librería JSZip 3.10.1 (MIT), se carga solo al exportar
 ├── supabase/schema.sql     # Tabla "movimientos" + reglas de seguridad (RLS)
 ├── assets/                 # Íconos de la app
 ├── manifest.webmanifest    # Permite instalarla en el celular
@@ -68,6 +70,16 @@ Cualquier persona con el enlace puede crear su propia cuenta desde **Crear mi cu
 Recomendado: en Supabase → **Authentication → Sign In / Providers → Email**, apaga **Confirm email**. El correo integrado de Supabase envía muy pocos mensajes por hora y solo a miembros de tu equipo, así que a los usuarios nuevos no les llegaría la confirmación. Con la confirmación apagada, entran apenas crean su cuenta.
 
 Si más adelante muchas personas usan la app, configura un SMTP propio (por ejemplo Brevo o Resend) en **Authentication → Emails → SMTP Settings** para que lleguen los correos de confirmación y de "olvidé mi contraseña" a cualquier usuario.
+
+## Informe en Excel
+
+Desde **Configuración → Exportar informes → Descargar Excel** se genera un `.xlsx` con tres hojas:
+
+- **Resumen:** totales de ingresos, egresos y balance, tabla por mes y gráfica de columnas de ingresos contra egresos.
+- **Categorías:** tablas de egresos e ingresos por categoría (total, % y número de movimientos), cada una con su gráfica de barras.
+- **Movimientos:** el detalle con fecha, tipo, descripción, categoría, método de pago, ingreso, egreso y saldo acumulado; encabezado fijo, filtros y totales que respetan el filtro.
+
+Los totales son fórmulas de Excel, así que se recalculan si corriges un valor en el archivo.
 
 ## Usarla en el celular
 
