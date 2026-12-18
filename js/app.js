@@ -105,12 +105,13 @@ function read(p, errEl) {
 }
 
 /* ---------- rutas (#panel, #registrar, …) ---------- */
-const VIEWS = ['panel', 'registrar', 'historial', 'estadisticas', 'ajustes'];
+const VIEWS = ['panel', 'registrar', 'historial', 'pagos', 'estadisticas', 'ajustes'];
 function route() {
   let h = location.hash.slice(1); if (!VIEWS.includes(h)) h = 'panel';
   for (const v of VIEWS) $('v-' + v).hidden = v !== h;
   document.querySelectorAll('.tabs a').forEach(a => { if (a.getAttribute('href') === '#' + h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (h === 'registrar') setTimeout(() => $('rmonto').focus({ preventScroll: true }), 30);
+  if (window.MCFPagos) window.MCFPagos.onRoute(h);
 }
 addEventListener('hashchange', route);
 document.querySelectorAll('[data-t]').forEach(a => a.addEventListener('click', () => setTipo('r', a.dataset.t)));
@@ -325,10 +326,11 @@ const here = () => location.origin + location.pathname;
 
 function handleSession(s) {
   if (recovering) return;
-  if (!s) { user = null; movs = []; renderAll(); showAuth(); return; }
+  if (!s) { user = null; movs = []; renderAll(); if (window.MCFPagos) window.MCFPagos.stop(); showAuth(); return; }
   if (user && user.id === s.user.id) return;
   user = s.user; $('uMail').textContent = user.email || '';
   showApp(); loadAll();
+  if (window.MCFPagos) window.MCFPagos.start(user);
 }
 
 $('aMode').addEventListener('click', () => setMode(authMode === 'login' ? 'signup' : 'login'));
@@ -364,6 +366,13 @@ $('fNewPass').addEventListener('submit', async e => {
   const { data } = await sb.auth.getSession(); user = null; handleSession(data.session);
 });
 $('uOut').addEventListener('click', () => sb.auth.signOut());
+
+/* ---------- funciones compartidas con js/pagos.js ---------- */
+window.MCF = {
+  sb, $, esc, money, today, fDate, toast, parse, METS, MES,
+  addEgreso: o => dbInsert({ tipo: 'egreso', ...o }),
+  errMsg
+};
 
 /* ---------- arranque ---------- */
 $('rfecha').value = today(); $('pMes').value = today().slice(0, 7); $('sM').value = today().slice(0, 7);

@@ -116,3 +116,28 @@ dialog form{padding:clamp(18px,3vw,28px)}
   .tabs a{font-size:14px;padding:10px 6px}
   .monto{font-size:24px!important}
 }
+
+/* ===== Pagos y deudas ===== */
+.alertbar{display:block;background:var(--out);color:var(--on);font-weight:700;text-decoration:none;padding:12px max(5vw,16px);overflow-wrap:anywhere}
+.alertbar::before{content:"⏰ "}
+.tbadge{display:inline-block;min-width:20px;height:20px;line-height:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--out);color:#fff;font-size:12px;font-weight:800;text-align:center;vertical-align:middle}
+textarea{font:16px/1.4 var(--ff);padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);width:100%;resize:vertical;min-height:88px}
+.gh{margin:22px 0 10px;font-size:18px}.gh:first-child{margin-top:0}
+.rem{background:var(--pan);border-radius:14px;padding:16px;margin-bottom:12px;border-left:6px solid var(--line);display:grid;gap:6px}
+.rem.late{border-left-color:var(--out)}.rem.today{border-left-color:var(--out);box-shadow:0 0 0 2px var(--out) inset}.rem.soon{border-left-color:#c77700}.rem.later{border-left-color:var(--in)}.rem.paid{opacity:.75;border-left-color:var(--mute)}
+.remh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px}
+.remh h4{margin:0;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.badge{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
+.rem.late .badge,.rem.today .badge{background:var(--out);color:var(--on)}
+.rem.soon .badge{background:#c77700;color:#fff}
+.rem.later .badge{background:var(--in);color:var(--on)}
+.remm{font-size:clamp(20px,5.5vw,26px);font-weight:800;text-align:left}
+.rsm{font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.rnotes{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.remacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.remacts>*{min-height:40px;padding:0 14px;font-size:14px;border-width:1.5px}
+.paidlist{margin-top:22px}.paidlist summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;align-items:flex-start;gap:10px;font-weight:600;margin-top:14px}
+.chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--in)}
+#gNotifBox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){.remacts>*{flex:1 1 calc(50% - 8px)}}

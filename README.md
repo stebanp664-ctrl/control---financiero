@@ -13,6 +13,7 @@ Aplicación web de contabilidad personal para registrar **ingresos y egresos** e
 | **Panel** | Balance disponible (ingresos − egresos), total de ingresos y de egresos, resumen del mes con gráfica por día, últimos movimientos y gastos por categoría. |
 | **Registrar** | Ingreso o egreso con fecha, descripción, categoría, cantidad y método de pago (efectivo, Nequi, Daviplata, transferencia, tarjetas…). |
 | **Historial** | Todos los movimientos, con búsqueda por texto, rango de fechas, tipo y categoría. Permite corregir y eliminar (con opción de deshacer). |
+| **Pagos** | Recordatorios de deudas y pagos con fecha, hora de alarma, anticipación y repetición mensual. Muestra vencidos y próximos, avisa con alarma y notificación mientras la app está abierta, agrega cada pago al calendario del celular (.ics o Google Calendar) y, al marcarlo pagado, puede registrarlo como egreso. |
 | **Estadísticas** | Total anual, gráfica mensual de ingresos y gastos, balance mensual y balance diario con saldo acumulado. |
 | **Configuración** | Moneda COP, sesión privada (cerrar sesión) y exportación de informes en **Excel** con gráficas, o en CSV (todo, por año o por mes). |
 
@@ -25,9 +26,11 @@ control---financiero/
 ├── js/
 │   ├── config.js           # URL y clave pública de Supabase (lo único que se configura)
 │   ├── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
+│   ├── pagos.js            # Recordatorios de pagos y deudas con alarmas
 │   ├── informe-excel.js    # Genera el informe .xlsx con formato, fórmulas y gráficas
 │   └── vendor/jszip.min.js # Librería JSZip 3.10.1 (MIT), se carga solo al exportar
-├── supabase/schema.sql     # Tabla "movimientos" + reglas de seguridad (RLS)
+├── sw.js                   # Service worker: muestra las alarmas como notificaciones
+├── supabase/schema.sql     # Tablas "movimientos" y "recordatorios" + reglas de seguridad (RLS)
 ├── assets/                 # Íconos de la app
 ├── manifest.webmanifest    # Permite instalarla en el celular
 ├── .nojekyll               # GitHub Pages sirve los archivos tal cual
@@ -70,6 +73,12 @@ Cualquier persona con el enlace puede crear su propia cuenta desde **Crear mi cu
 Recomendado: en Supabase → **Authentication → Sign In / Providers → Email**, apaga **Confirm email**. El correo integrado de Supabase envía muy pocos mensajes por hora y solo a miembros de tu equipo, así que a los usuarios nuevos no les llegaría la confirmación. Con la confirmación apagada, entran apenas crean su cuenta.
 
 Si más adelante muchas personas usan la app, configura un SMTP propio (por ejemplo Brevo o Resend) en **Authentication → Emails → SMTP Settings** para que lleguen los correos de confirmación y de "olvidé mi contraseña" a cualquier usuario.
+
+## Alarmas de pagos
+
+- **Con la app abierta:** cuando llega la hora de la alarma suena un aviso y aparece un mensaje. Si activas las alarmas del dispositivo (en *Pagos → Cómo funcionan las alarmas*), también llega como notificación.
+- **Con la app cerrada:** un sitio web no puede sonar una alarma por sí solo cuando está cerrado. Para eso, cada pago tiene **Agregar al calendario** (archivo .ics con su alarma, sirve para iPhone, Android y Outlook) y **Google Calendar**. El calendario del celular se encarga de sonar a tiempo.
+- En iPhone, las notificaciones web solo funcionan si la app está instalada en la pantalla de inicio (iOS 16.4 o superior).
 
 ## Informe en Excel
 
