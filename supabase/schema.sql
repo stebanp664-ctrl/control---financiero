@@ -37,3 +37,38 @@ create policy "eliminar mis movimientos" on public.movimientos
 
 -- Los visitantes sin sesión no tienen ningún acceso a la tabla.
 revoke all on public.movimientos from anon;
+
+-- ---------------------------------------------------------------------------
+-- Recordatorios de pagos y deudas (sección "Pagos" de la app).
+create table if not exists public.recordatorios (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  titulo      text not null check (char_length(titulo) between 1 and 120),
+  monto       bigint check (monto is null or monto > 0),
+  fecha       date not null,
+  hora        time not null default '09:00',
+  aviso_min   integer not null default 0 check (aviso_min between 0 and 20160),  -- minutos de anticipación
+  repetir     text not null default 'no' check (repetir in ('no', 'mensual')),
+  notas       text check (notas is null or char_length(notas) <= 1000),
+  pagado      boolean not null default false,
+  ultimo_pago date,
+  creado      timestamptz not null default now(),
+  editado     timestamptz
+);
+comment on table public.recordatorios is 'Mi Control Financiero: recordatorios de pagos y deudas de cada usuario';
+create index if not exists recordatorios_user_fecha_idx on public.recordatorios (user_id, pagado, fecha);
+
+alter table public.recordatorios enable row level security;
+drop policy if exists "ver mis recordatorios"      on public.recordatorios;
+drop policy if exists "crear mis recordatorios"    on public.recordatorios;
+drop policy if exists "editar mis recordatorios"   on public.recordatorios;
+drop policy if exists "eliminar mis recordatorios" on public.recordatorios;
+create policy "ver mis recordatorios" on public.recordatorios
+  for select to authenticated using ((select auth.uid()) = user_id);
+create policy "crear mis recordatorios" on public.recordatorios
+  for insert to authenticated with check ((select auth.uid()) = user_id);
+create policy "editar mis recordatorios" on public.recordatorios
+  for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+create policy "eliminar mis recordatorios" on public.recordatorios
+  for delete to authenticated using ((select auth.uid()) = user_id);
+revoke all on public.recordatorios from anon;
