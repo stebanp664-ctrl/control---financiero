@@ -207,7 +207,8 @@ function renderStats() {
   for (const m of ym) { const k = +m.fecha.slice(5, 7) - 1; if (m.tipo === 'ingreso') A[k] += m.monto; else B[k] += m.monto; }
   drawBars('sChart', MS, A, B);
   const bal = A.map((a, i) => a - B[i]), mx = Math.max(1, ...bal.map(Math.abs));
-  $('sMon').innerHTML = MES.map((n, i) => `<tr><td>${n}</td><td class="num in">${money(A[i])}</td><td class="num out">${money(B[i])}</td><td class="num"><div class="sb"><div class="bar ${bal[i] >= 0 ? 'pos' : ''}"><i style="width:${(Math.abs(bal[i]) / mx * 100).toFixed(1)}%"></i></div><b class="${bal[i] < 0 ? 'out' : ''}">${money(bal[i])}</b></div></td></tr>`).join('');
+  const mIdx = MES.map((_, i) => i).filter(i => A[i] || B[i]);
+  $('sMon').innerHTML = !mIdx.length ? '<tr><td colspan="4" class="empty">No hay movimientos en este año.</td></tr>' : mIdx.map(i => { const n = MES[i]; return `<tr><td>${n}</td><td class="num in">${money(A[i])}</td><td class="num out">${money(B[i])}</td><td class="num"><div class="sb"><div class="bar ${bal[i] >= 0 ? 'pos' : ''}"><i style="width:${(Math.abs(bal[i]) / mx * 100).toFixed(1)}%"></i></div><b class="${bal[i] < 0 ? 'out' : ''}">${money(bal[i])}</b></div></td></tr>`; }).join('');
   const mk = $('sM').value || today().slice(0, 7), d = {};
   for (const m of movs) if (m.fecha.startsWith(mk)) { const k = m.fecha; d[k] = d[k] || { i: 0, e: 0 }; if (m.tipo === 'ingreso') d[k].i += m.monto; else d[k].e += m.monto; }
   let acc = 0;
@@ -258,12 +259,34 @@ function report() {
   const s = sum(r); L.push('', 'Total', ['Ingresos', s.i].join(';'), ['Egresos', s.e].join(';'), ['Balance', s.b].join(';'));
   return { text: L.join('\r\n'), n: r.length, name: 'mi-control-financiero-' + (pre.replace(/-$/, '') || 'todo') + '.csv' };
 }
-$('xDl').addEventListener('click', () => {
+const periodoTxt = () => { const p = $('xP').value; if (p === 'anio') return 'Año ' + $('xY').value; if (p === 'mes') { const [y, m] = $('xM').value.split('-'); return MES[+m - 1] + ' ' + y; } return 'Todo el historial'; };
+const periodoMovs = () => { const p = $('xP').value, pre = p === 'anio' ? $('xY').value + '-' : p === 'mes' ? $('xM').value : ''; return movs.filter(m => m.fecha.startsWith(pre)); };
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const loadScript = src => new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); });
+async function excelReady() {
+  if (!window.JSZip) await loadScript('js/vendor/jszip.min.js');
+  if (!window.MCFExcel) await loadScript('js/informe-excel.js');
+}
+$('xDl').addEventListener('click', async () => {
+  const list = periodoMovs(); if (!list.length) { $('xMsg').textContent = 'No hay movimientos en ese periodo.'; return; }
+  const b = $('xDl'); b.disabled = true; $('xMsg').textContent = 'Preparando el informe…';
+  try {
+    await excelReady();
+    const blob = await window.MCFExcel.build(list, { periodo: periodoTxt() });
+    const p = $('xP').value, tag = p === 'anio' ? $('xY').value : p === 'mes' ? $('xM').value : 'todo';
+    saveBlob(blob, 'mi-control-financiero-' + tag + '.xlsx');
+    $('xMsg').textContent = 'Informe en Excel descargado: ' + list.length + ' movimientos.';
+  } catch (er) { console.error(er); $('xMsg').textContent = 'No se pudo crear el Excel. Revisa tu conexión e inténtalo de nuevo, o descarga el CSV.'; }
+  b.disabled = false;
+});
+$('xCsv').addEventListener('click', () => {
   const r = report(); if (!r.n) { $('xMsg').textContent = 'No hay movimientos en ese periodo.'; return; }
-  const url = URL.createObjectURL(new Blob(['﻿' + r.text], { type: 'text/csv;charset=utf-8' }));
-  const a = document.createElement('a'); a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  $('xMsg').textContent = 'Informe descargado: ' + r.n + ' movimientos.';
+  saveBlob(new Blob(['\ufeff' + r.text], { type: 'text/csv;charset=utf-8' }), r.name);
+  $('xMsg').textContent = 'CSV descargado: ' + r.n + ' movimientos.';
 });
 $('xCp').addEventListener('click', async () => {
   const r = report(); if (!r.n) { $('xMsg').textContent = 'No hay movimientos en ese periodo.'; return; }
