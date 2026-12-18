@@ -24,7 +24,7 @@ new MutationObserver(() => {
 
 /* ---------- catálogos ---------- */
 const CATS = {
-  ingreso: ['Salario', 'Ventas', 'Servicios prestados', 'Fletes', 'Comisiones', 'Reembolsos', 'Préstamo recibido', 'Otros ingresos'],
+  ingreso: ['Salario', 'Ventas', 'Servicios prestados', 'Fletes', 'Comisiones', 'Cobro de fiados', 'Reembolsos', 'Préstamo recibido', 'Otros ingresos'],
   egreso: ['Combustible', 'Peajes', 'Transporte', 'Alimentación', 'Arriendo', 'Servicios públicos', 'Telefonía e internet', 'Mantenimiento', 'Insumos y materiales', 'Pagos a terceros', 'Impuestos', 'Publicidad', 'Deudas y créditos', 'Otros gastos']
 };
 const METS = ['Efectivo', 'Nequi', 'Daviplata', 'Transferencia bancaria', 'Tarjeta débito', 'Tarjeta crédito', 'Otro'];
@@ -371,6 +371,7 @@ $('uOut').addEventListener('click', () => sb.auth.signOut());
 window.MCF = {
   sb, $, esc, money, today, fDate, toast, parse, METS, MES,
   addEgreso: o => dbInsert({ tipo: 'egreso', ...o }),
+  addIngreso: o => dbInsert({ ...o, tipo: 'ingreso' }),
   errMsg
 };
 

@@ -141,3 +141,9 @@ textarea{font:16px/1.4 var(--ff);padding:10px 12px;border:2px solid var(--line);
 .chk input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--in)}
 #gNotifBox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 @media(max-width:600px){.remacts>*{flex:1 1 calc(50% - 8px)}}
+/* Fiados */
+#gModo label input:checked+span{background:var(--ink);color:var(--bg)}
+#gModo{display:flex;width:fit-content}#gModo label{flex:1 1 auto}#gModo span{text-align:center}
+.rsub{font-weight:600;overflow-wrap:anywhere}
+.rem .bar{height:8px;margin-top:2px}.rem .bar i{background:var(--in)}
+@media(max-width:420px){#gModo{width:100%}#gModo span{padding:9px 10px;font-size:15px}}

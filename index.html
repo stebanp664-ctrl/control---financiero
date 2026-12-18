@@ -116,12 +116,13 @@
 <!-- PAGOS Y DEUDAS -->
 <section id="v-pagos" class="view" hidden>
   <div class="band"><div class="wrap">
-    <div class="boxh"><h2>Pagos y deudas</h2><a class="btn b-ink" href="#gForm" id="gNew">+ Nuevo recordatorio</a></div>
-    <p class="mute" style="margin-top:6px">Anota lo que tienes que pagar, con su fecha y la hora de la alarma, para estar siempre al día.</p>
+    <div class="boxh"><h2>Pagos y fiados</h2><a class="btn b-ink" href="#gForm" id="gNew">+ Nuevo recordatorio</a></div>
+    <div class="seg modo" id="gModo" role="radiogroup" aria-label="Qué quieres ver" style="margin:14px 0 4px"><label><input type="radio" name="gmodo" value="pagar" checked><span>Lo que debo pagar</span></label><label><input type="radio" name="gmodo" value="cobrar"><span>Me deben (fiados)</span></label></div>
+    <p class="mute" id="gIntro" style="margin-top:6px">Anota lo que tienes que pagar, con su fecha y la hora de la alarma, para estar siempre al día.</p>
     <div class="k3">
-      <div><p class="lbl">Vencidos</p><p id="gVen" class="mid out num" style="text-align:left">0</p></div>
-      <div><p class="lbl">Próximos 7 días</p><p id="gProx" class="mid num" style="text-align:left">0</p></div>
-      <div><p class="lbl">Total pendiente</p><p id="gTot" class="mid num" style="text-align:left">$ 0</p></div>
+      <div><p class="lbl" id="gVenL">Vencidos</p><p id="gVen" class="mid out num" style="text-align:left">0</p></div>
+      <div><p class="lbl" id="gProxL">Próximos 7 días</p><p id="gProx" class="mid num" style="text-align:left">0</p></div>
+      <div><p class="lbl" id="gTotL">Total pendiente</p><p id="gTot" class="mid num" style="text-align:left">$ 0</p></div>
     </div>
     <div class="g2">
       <div>
@@ -137,9 +138,11 @@
       <form id="gForm" class="box frm" novalidate>
         <h3 id="gFormT" style="margin-bottom:14px">Nuevo recordatorio</h3>
         <div class="fg">
-          <label class="w2">¿Qué tienes que pagar?<input id="gTit" maxlength="120" autocomplete="off" placeholder="Ej.: cuota de la moto, arriendo, tarjeta"></label>
-          <label>Monto (opcional)<input id="gMonto" class="monto" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
-          <label>Fecha de pago<input type="date" id="gFecha"></label>
+          <label class="w2" id="gPerL" hidden>¿Quién te debe?<input id="gPer" maxlength="80" autocomplete="off" placeholder="Nombre de la persona"></label>
+          <label class="w2"><span id="gTitL">¿Qué tienes que pagar?</span><input id="gTit" maxlength="120" autocomplete="off" placeholder="Ej.: cuota de la moto, arriendo, tarjeta"></label>
+          <label><span id="gMontoL">Monto (opcional)</span><input id="gMonto" class="monto" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+          <label><span id="gFechaL">Fecha de pago</span><input type="date" id="gFecha"></label>
+          <label class="w2" id="gTelL" hidden>Celular (opcional, para recordarle por WhatsApp)<input id="gTel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ej.: 300 123 4567"></label>
           <label>Hora de la alarma<input type="time" id="gHora" value="09:00"></label>
           <label>Avisarme<select id="gAviso"><option value="0">A la hora indicada</option><option value="60">1 hora antes</option><option value="1440">1 día antes</option><option value="4320">3 días antes</option><option value="10080">1 semana antes</option></select></label>
           <label>Repetir<select id="gRep"><option value="no">Solo una vez</option><option value="mensual">Cada mes</option></select></label>
@@ -220,11 +223,11 @@
 </dialog>
 <dialog id="dPay">
   <form id="fPay" method="dialog" novalidate>
-    <h2 style="margin-bottom:10px">Marcar como pagado</h2>
+    <h2 style="margin-bottom:10px" id="payH">Marcar como pagado</h2>
     <p id="payTxt" class="mute"></p>
-    <label class="chk"><input type="checkbox" id="payEg" checked> Registrar este pago como egreso en mis cuentas</label>
+    <label class="chk"><input type="checkbox" id="payEg" checked> <span id="payEgL">Registrar este pago como egreso en mis cuentas</span></label>
     <div id="payFields" class="fg" style="margin-top:12px">
-      <label>Cantidad pagada (COP)<input id="payMonto" class="monto" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
+      <label><span id="payMontoL">Cantidad pagada (COP)</span><input id="payMonto" class="monto" inputmode="numeric" autocomplete="off" placeholder="$ 0"></label>
       <label>Fecha del pago<input type="date" id="payFecha"></label>
       <label class="w2">Método de pago<select id="payMet"></select></label>
     </div>

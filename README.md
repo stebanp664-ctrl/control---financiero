@@ -13,7 +13,7 @@ Aplicación web de contabilidad personal para registrar **ingresos y egresos** e
 | **Panel** | Balance disponible (ingresos − egresos), total de ingresos y de egresos, resumen del mes con gráfica por día, últimos movimientos y gastos por categoría. |
 | **Registrar** | Ingreso o egreso con fecha, descripción, categoría, cantidad y método de pago (efectivo, Nequi, Daviplata, transferencia, tarjetas…). |
 | **Historial** | Todos los movimientos, con búsqueda por texto, rango de fechas, tipo y categoría. Permite corregir y eliminar (con opción de deshacer). |
-| **Pagos** | Recordatorios de deudas y pagos con fecha, hora de alarma, anticipación y repetición mensual. Muestra vencidos y próximos, avisa con alarma y notificación mientras la app está abierta, agrega cada pago al calendario del celular (.ics o Google Calendar) y, al marcarlo pagado, puede registrarlo como egreso. |
+| **Pagos y fiados** | Dos listas con alarma: **lo que debo pagar** (fecha, hora, anticipación y repetición mensual; al pagarlo se registra como egreso) y **me deben (fiados)**: persona, qué se le fió, valor, día en que paga, abonos parciales hasta saldar la deuda (cada abono puede registrarse como ingreso) y botón para recordarle por WhatsApp. Ambas muestran vencidos y próximos, avisan con alarma y se pueden agregar al calendario del celular. |
 | **Estadísticas** | Total anual, gráfica mensual de ingresos y gastos, balance mensual y balance diario con saldo acumulado. |
 | **Configuración** | Moneda COP, sesión privada (cerrar sesión) y exportación de informes en **Excel** con gráficas, o en CSV (todo, por año o por mes). |
 
@@ -26,7 +26,7 @@ control---financiero/
 ├── js/
 │   ├── config.js           # URL y clave pública de Supabase (lo único que se configura)
 │   ├── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
-│   ├── pagos.js            # Recordatorios de pagos y deudas con alarmas
+│   ├── pagos.js            # Pagos por hacer y fiados por cobrar, con alarmas
 │   ├── informe-excel.js    # Genera el informe .xlsx con formato, fórmulas y gráficas
 │   └── vendor/jszip.min.js # Librería JSZip 3.10.1 (MIT), se carga solo al exportar
 ├── sw.js                   # Service worker: muestra las alarmas como notificaciones
@@ -74,7 +74,7 @@ Recomendado: en Supabase → **Authentication → Sign In / Providers → Email*
 
 Si más adelante muchas personas usan la app, configura un SMTP propio (por ejemplo Brevo o Resend) en **Authentication → Emails → SMTP Settings** para que lleguen los correos de confirmación y de "olvidé mi contraseña" a cualquier usuario.
 
-## Alarmas de pagos
+## Alarmas de pagos y fiados
 
 - **Con la app abierta:** cuando llega la hora de la alarma suena un aviso y aparece un mensaje. Si activas las alarmas del dispositivo (en *Pagos → Cómo funcionan las alarmas*), también llega como notificación.
 - **Con la app cerrada:** un sitio web no puede sonar una alarma por sí solo cuando está cerrado. Para eso, cada pago tiene **Agregar al calendario** (archivo .ics con su alarma, sirve para iPhone, Android y Outlook) y **Google Calendar**. El calendario del celular se encarga de sonar a tiempo.
