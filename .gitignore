@@ -9,3 +9,4 @@ Thumbs.db
 *.local.js
 # Exportaciones con datos personales (nunca subir)
 *.csv
+*.zip
