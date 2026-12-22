@@ -193,10 +193,11 @@
         <p class="mute">Todas las cantidades se muestran en pesos, sin decimales. Ejemplo: <span id="cEx" class="num"></span></p>
       </div>
       <div class="box">
-        <h3>Acceso privado</h3>
+        <h3>Cuenta y sincronización</h3>
         <p class="mute">Tus movimientos están protegidos por tu cuenta: la base de datos solo entrega cada registro a la persona que lo creó.</p>
         <p>Sesión iniciada como <b id="uMail"></b></p>
-        <div class="qa"><button type="button" id="uOut" class="b-ink">Cerrar sesión</button></div>
+        <p class="mute" id="syncInfo">Tus datos se guardan en la nube y en este dispositivo.</p>
+        <div class="qa"><button type="button" id="syncNow">Sincronizar ahora</button><button type="button" id="uOut" class="b-ink">Cerrar sesión</button></div>
       </div>
       <div class="box">
         <h3>Exportar informes</h3>
@@ -237,8 +238,9 @@
 </dialog>
 <div id="toast" role="status" hidden><span id="tMsg"></span><button type="button" id="tAct" hidden></button></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/vendor/supabase.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/offline.js"></script>
 <script src="js/app.js"></script>
 <script src="js/pagos.js"></script>
 </body>

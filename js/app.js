@@ -35,44 +35,43 @@ const sb = (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase)
   ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
 let recovering = /type=recovery/.test(location.hash), user = null, movs = [], hLim = 200, tTimer = 0, editId = null, authMode = 'login', shown = false;
 
-/* ---------- capa de datos (Supabase) ---------- */
+/* ---------- capa de datos (copia local + Supabase, ver js/offline.js) ---------- */
 const COLS = 'id,tipo,fecha,descripcion,categoria,metodo,monto,creado';
 const fromRow = r => ({ id: r.id, tipo: r.tipo, fecha: r.fecha, desc: r.descripcion, cat: r.categoria, metodo: r.metodo, monto: Number(r.monto) || 0, creado: r.creado });
 const toRow = o => ({ tipo: o.tipo, fecha: o.fecha, descripcion: o.desc, categoria: o.cat, metodo: o.metodo, monto: o.monto });
-const T = () => sb.from('movimientos');
+const STORE = window.MCFStore;
+const fromStore = () => { movs = STORE.rows('movimientos').map(fromRow); };
 
 async function loadAll() {
-  sync('Cargando…');
-  try {
-    let all = [], from = 0;
-    for (;;) {
-      const { data, error } = await T().select(COLS).order('fecha', { ascending: false }).order('creado', { ascending: false }).range(from, from + 999);
-      if (error) throw error;
-      all = all.concat(data);
-      if (data.length < 1000) break;
-      from += 1000;
-    }
-    movs = all.map(fromRow);
-    renderAll();
-    sync('Sincronizado');
-  } catch (e) { sync('No se pudieron cargar los datos', 1); console.error(e); }
+  fromStore(); renderAll();                       // primero lo guardado en el dispositivo (funciona sin internet)
+  await STORE.refresh('movimientos', COLS);       // luego lo último de la nube, si hay conexión
 }
 async function dbInsert(o, extra = {}) {
-  const { data, error } = await T().insert({ ...toRow(o), ...extra }).select(COLS).single();
-  if (error) throw error;
-  movs.push(fromRow(data)); renderAll();
+  const row = STORE.insert('movimientos', { ...toRow(o), ...extra });
+  movs = movs.filter(m => m.id !== row.id).concat(fromRow(row)); renderAll();
 }
 async function dbUpdate(id, o) {
-  const { data, error } = await T().update({ ...toRow(o), editado: new Date().toISOString() }).eq('id', id).select(COLS).single();
-  if (error) throw error;
-  movs = movs.map(m => m.id === id ? fromRow(data) : m); renderAll();
+  STORE.update('movimientos', id, toRow(o));
+  fromStore(); renderAll();
 }
 async function dbDelete(id) {
-  const { error } = await T().delete().eq('id', id);
-  if (error) throw error;
+  STORE.remove('movimientos', id);
   movs = movs.filter(m => m.id !== id); renderAll();
 }
-const errMsg = () => navigator.onLine === false ? 'Sin conexión a internet. Inténtalo de nuevo.' : 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.';
+STORE.on('change', t => { if (t === 'movimientos' && user) { fromStore(); renderAll(); } });
+STORE.on('dropped', ({ op }) => toast(op.type === 'delete' ? 'Un cambio no se pudo guardar en la nube.' : 'Un registro no se pudo guardar en la nube porque tiene datos no válidos.'));
+STORE.on('status', st => {
+  if (!$('sync')) return;
+  const n = st.pending;
+  if (!st.online) sync('Sin internet · ' + (n ? n + (n === 1 ? ' cambio guardado' : ' cambios guardados') + ' en este dispositivo' : 'tus datos están en este dispositivo'), 1);
+  else if (n) sync(st.syncing ? 'Subiendo ' + n + (n === 1 ? ' cambio…' : ' cambios…') : n + (n === 1 ? ' cambio por subir' : ' cambios por subir'), 1);
+  else sync('Sincronizado');
+  const c = $('syncInfo');
+  if (c) c.textContent = !st.online ? 'Sin conexión: puedes seguir usando la app. ' + (n ? 'Hay ' + n + (n === 1 ? ' cambio' : ' cambios') + ' esperando internet para subir a la nube.' : 'No hay cambios pendientes.')
+    : n ? 'Hay ' + n + (n === 1 ? ' cambio' : ' cambios') + ' por subir a la nube.'
+      : 'Todo está guardado en la nube' + (st.lastSync ? ' (última sincronización: ' + new Date(st.lastSync).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) + ').' : '.');
+});
+const errMsg = () => 'No se pudo guardar. Inténtalo de nuevo.';
 
 /* ---------- formulario de movimiento ---------- */
 const fields = p => `<div class="seg" role="radiogroup" aria-label="Tipo de movimiento"><label><input type="radio" name="${p}tipo" value="ingreso" checked><span>Ingreso</span></label><label><input type="radio" name="${p}tipo" value="egreso"><span>Egreso</span></label></div>
@@ -324,14 +323,42 @@ const authErr = e => {
 };
 const here = () => location.origin + location.pathname;
 
-function handleSession(s) {
-  if (recovering) return;
-  if (!s) { user = null; movs = []; renderAll(); if (window.MCFPagos) window.MCFPagos.stop(); showAuth(); return; }
-  if (user && user.id === s.user.id) return;
-  user = s.user; $('uMail').textContent = user.email || '';
+/* Sesión: con internet usa la de Supabase. Sin internet, si ya habías
+   entrado en este dispositivo, abre tus datos guardados y sincroniza después. */
+const LAST = 'mcf-ultimo-usuario';
+const readLast = () => { try { return JSON.parse(localStorage.getItem(LAST) || 'null'); } catch (e) { return null; } };
+const writeLast = u => { try { localStorage.setItem(LAST, JSON.stringify(u)); } catch (e) {} };
+const clearLast = () => { try { localStorage.removeItem(LAST); } catch (e) {} };
+let offlineMode = false;
+
+function enter(u, offline) {
+  offlineMode = offline;
+  if (user && user.id === u.id) { if (!offline) STORE.flush(); return; }
+  user = u; $('uMail').textContent = u.email || '';
+  STORE.init(sb, u.id);
   showApp(); loadAll();
   if (window.MCFPagos) window.MCFPagos.start(user);
 }
+function leave() {
+  user = null; movs = []; STORE.close(); renderAll();
+  if (window.MCFPagos) window.MCFPagos.stop();
+  showAuth();
+}
+function handleSession(s, ev) {
+  if (recovering) return;
+  if (s) { writeLast({ id: s.user.id, email: s.user.email || '' }); enter(s.user, false); return; }
+  if (ev === 'SIGNED_OUT') { clearLast(); leave(); return; }
+  const last = readLast();
+  if (last && !navigator.onLine) { enter(last, true); return; }   // sin internet: seguir con lo guardado
+  if (user && offlineMode) return;                                 // ya estamos trabajando sin conexión
+  leave();
+}
+addEventListener('online', async () => {
+  if (!sb || !user) return;
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) { offlineMode = false; STORE.flush(); loadAll(); if (window.MCFPagos) window.MCFPagos.reload(); }
+  else if (offlineMode) { toast('Vuelve a iniciar sesión para subir tus cambios a la nube'); leave(); }
+});
 
 $('aMode').addEventListener('click', () => setMode(authMode === 'login' ? 'signup' : 'login'));
 $('fAuth').addEventListener('submit', async e => {
@@ -365,7 +392,16 @@ $('fNewPass').addEventListener('submit', async e => {
   $('npPass').value = ''; recovering = false; toast('Contraseña actualizada');
   const { data } = await sb.auth.getSession(); user = null; handleSession(data.session);
 });
-$('uOut').addEventListener('click', () => sb.auth.signOut());
+$('uOut').addEventListener('click', async () => {
+  if (STORE.pending()) { toast('Tienes ' + STORE.pending() + ' cambios sin subir. Conéctate a internet y espera a que diga «Sincronizado» antes de cerrar sesión.'); return; }
+  if (!navigator.onLine) { toast('Conéctate a internet para cerrar sesión.'); return; }
+  await sb.auth.signOut();
+});
+$('syncNow').addEventListener('click', async () => {
+  if (!navigator.onLine) { toast('No hay internet. Tus cambios están guardados en este dispositivo y se subirán solos.'); return; }
+  await STORE.flush(); await loadAll(); if (window.MCFPagos) window.MCFPagos.reload();
+  toast(STORE.pending() ? 'Aún quedan cambios por subir; se reintentará solo.' : 'Todo sincronizado');
+});
 
 /* ---------- funciones compartidas con js/pagos.js ---------- */
 window.MCF = {
@@ -388,7 +424,9 @@ if (!sb) {
       $('load').hidden = true; $('app').hidden = true; $('lock').hidden = false; $('fAuth').hidden = true; $('fNewPass').hidden = false;
       return;
     }
-    setTimeout(() => handleSession(session), 0);
+    setTimeout(() => handleSession(session, ev), 0);
   });
+  // Si no hay internet y Supabase tarda en responder, abrir con los datos guardados
+  setTimeout(() => { const last = readLast(); if (!user && !recovering && last && !navigator.onLine) enter(last, true); }, 2500);
 }
 }

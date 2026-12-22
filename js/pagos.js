@@ -57,25 +57,24 @@ function estado(r) {
 }
 const norm = r => ({ ...r, tipo: r.tipo || 'pagar', monto: r.monto == null ? null : Number(r.monto), abonado: Number(r.abonado) || 0, hora: hhmm(r.hora) });
 
-/* ---------- datos ---------- */
+/* ---------- datos (copia local + Supabase, ver js/offline.js) ---------- */
+const STORE = window.MCFStore;
+const fromStore = () => { rems = STORE.rows('recordatorios').map(norm); };
 async function load() {
-  const { data, error } = await T().select(COLS).order('fecha', { ascending: true }).limit(2000);
-  if (error) { console.error(error); $('gList').innerHTML = '<p class="err">No se pudieron cargar los recordatorios. Revisa tu conexión.</p>'; return; }
-  rems = data.map(norm); loaded = true; render(); check();
+  fromStore(); loaded = true; render(); check();          // lo guardado en el dispositivo
+  if (await STORE.refresh('recordatorios', COLS)) { fromStore(); render(); check(); }  // lo último de la nube
 }
 async function upsert(id, o) {
-  const q = id ? T().update({ ...o, editado: new Date().toISOString() }).eq('id', id) : T().insert(o);
-  const { data, error } = await q.select(COLS).single();
-  if (error) throw error;
-  const r = norm(data);
-  rems = id ? rems.map(x => x.id === id ? r : x) : rems.concat(r);
-  render(); return r;
+  const r = id ? STORE.update('recordatorios', id, o)
+    : STORE.insert('recordatorios', { pagado: false, abonado: 0, ultimo_pago: null, aviso_min: 0, repetir: 'no', hora: '09:00', notas: null, persona: null, telefono: null, monto: null, ...o });
+  fromStore(); render();
+  return norm(r);
 }
 async function remove(id) {
-  const { error } = await T().delete().eq('id', id);
-  if (error) throw error;
-  rems = rems.filter(r => r.id !== id); render();
+  STORE.remove('recordatorios', id);
+  fromStore(); render();
 }
+STORE.on('change', t => { if (t === 'recordatorios' && user) { fromStore(); render(); } });
 
 /* ---------- WhatsApp ---------- */
 function waUrl(r) {
@@ -377,7 +376,6 @@ $('gNotif').addEventListener('click', async () => {
   notifText();
   if (Notification.permission === 'granted') { toast('Alarmas activadas'); beep(); }
 });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- conexión con app.js ---------- */
 window.MCFPagos = {
@@ -387,9 +385,10 @@ window.MCFPagos = {
     clearInterval(timer); timer = setInterval(check, 30000);
   },
   stop() { user = null; rems = []; loaded = false; clearInterval(timer); $('gList').innerHTML = ''; $('pAlert').hidden = true; $('gBadge').hidden = true; },
+  reload() { if (user) load(); },
   onRoute(h) { if (h === 'pagos') $('pAlert').hidden = true; else if (loaded) alerts(); }
 };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) load(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && user) { STORE.flush(); load(); } });
 resetForm(); applyModo(); notifText();
 }
 }

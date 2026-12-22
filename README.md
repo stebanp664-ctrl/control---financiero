@@ -25,11 +25,12 @@ control---financiero/
 ├── css/styles.css          # Estilos (modo claro y oscuro)
 ├── js/
 │   ├── config.js           # URL y clave pública de Supabase (lo único que se configura)
+│   ├── offline.js          # Copia local de los datos y cola de cambios para usarla sin internet
 │   ├── app.js              # Lógica: sesión, registros, historial, estadísticas, exportación
 │   ├── pagos.js            # Pagos por hacer y fiados por cobrar, con alarmas
 │   ├── informe-excel.js    # Genera el informe .xlsx con formato, fórmulas y gráficas
-│   └── vendor/jszip.min.js # Librería JSZip 3.10.1 (MIT), se carga solo al exportar
-├── sw.js                   # Service worker: muestra las alarmas como notificaciones
+│   └── vendor/             # Librerías incluidas para funcionar sin internet: supabase-js 2.45.4 y JSZip 3.10.1 (MIT)
+├── sw.js                   # Service worker: guarda la app para abrirla sin internet y muestra las alarmas
 ├── supabase/schema.sql     # Tablas "movimientos" y "recordatorios" + reglas de seguridad (RLS)
 ├── assets/                 # Íconos de la app
 ├── manifest.webmanifest    # Permite instalarla en el celular
@@ -73,6 +74,16 @@ Cualquier persona con el enlace puede crear su propia cuenta desde **Crear mi cu
 Recomendado: en Supabase → **Authentication → Sign In / Providers → Email**, apaga **Confirm email**. El correo integrado de Supabase envía muy pocos mensajes por hora y solo a miembros de tu equipo, así que a los usuarios nuevos no les llegaría la confirmación. Con la confirmación apagada, entran apenas crean su cuenta.
 
 Si más adelante muchas personas usan la app, configura un SMTP propio (por ejemplo Brevo o Resend) en **Authentication → Emails → SMTP Settings** para que lleguen los correos de confirmación y de "olvidé mi contraseña" a cualquier usuario.
+
+## Con y sin internet
+
+La app guarda tus datos en la nube (Supabase) **y** una copia en el dispositivo:
+
+- **Con internet:** cada cambio se sube al instante y se descarga lo que hayas hecho desde otros dispositivos.
+- **Sin internet:** la app abre igual (si ya habías entrado antes en ese dispositivo) y puedes registrar, corregir y eliminar movimientos, pagos y fiados, y exportar el Excel. Los cambios quedan guardados en el dispositivo y arriba aparece *«Sin internet · N cambios guardados en este dispositivo»*.
+- **Al volver la conexión:** los cambios pendientes se suben solos y el aviso cambia a *«Sincronizado»*. También puedes usar **Configuración → Sincronizar ahora**.
+- No se puede cerrar sesión mientras haya cambios sin subir, para no perderlos.
+- Si editas el mismo registro en dos dispositivos sin conexión, queda la última versión que se suba.
 
 ## Alarmas de pagos y fiados
 
